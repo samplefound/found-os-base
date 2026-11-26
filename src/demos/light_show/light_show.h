@@ -222,11 +222,11 @@ inline void finale(LightFrame& frame, unsigned t) {
 struct LightScene { const char* name; const char* detail; unsigned length_ms; void (*draw)(LightFrame&, unsigned); };
 constexpr std::array<LightScene, 10> light_scenes {{
     {"Roll call", "Every light, one by one", 6000, light_detail::roll_call},
-    {"Button colours", "Dim, bright, dim red, red", 3200, light_detail::button_colours},
-    {"Sixteen colours", "A colour for every pad", 4200, light_detail::sixteen_colours},
-    {"Rainbow", "Colours flow across the pads", 6000, light_detail::rainbow},
-    {"Breathe", "Slow fades in three colours", 6000, light_detail::breathe},
-    {"Ripple", "Waves from the centre", 5000, light_detail::ripple},
+    {"Button colors", "Dim, bright, dim red, red", 3200, light_detail::button_colours},
+    {"Sixteen colors", "A color for every pad", 4200, light_detail::sixteen_colours},
+    {"Rainbow", "Colors flow across the pads", 6000, light_detail::rainbow},
+    {"Breathe", "Slow fades in three colors", 6000, light_detail::breathe},
+    {"Ripple", "Waves from the center", 5000, light_detail::ripple},
     {"Sparkle", "Pads flash and fade", 5000, light_detail::sparkle},
     {"Comet", "A tail runs round the edge", 5000, light_detail::comet},
     {"Levels", "Columns bounce like a meter", 5000, light_detail::levels},
