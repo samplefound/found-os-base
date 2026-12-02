@@ -128,3 +128,13 @@ MirrorLink gadget_add_mirror(const MirrorFormat& format, std::string& error, con
 bool gadget_mirror_linked(const std::string& root = gadget_root);
 // Unlinks the function (the gadget rebinds) and removes it.
 bool gadget_remove_mirror(std::string& error, const std::string& root = gadget_root);
+
+// What the gadget's USB controller says of the computer ("configured", "not
+// attached", "suspended" ...: the UDC's state in sysfs), or "" while the gadget
+// is not bound. Found OS's USB link watch (drivers/usb_link_watch.h) reads it.
+std::string gadget_link_state(const std::string& root = gadget_root, const std::string& udc_class = "/sys/class/udc");
+// Unbinds the gadget and binds it again with nothing else changed: the
+// computer sees the MPC unplugged and plugged in again, as with SD card
+// access's relink (SSH, MIDI and audio over USB drop for about a second).
+// False with `error` when the gadget is missing or not bound.
+bool gadget_rebind(std::string& error, const std::string& root = gadget_root);

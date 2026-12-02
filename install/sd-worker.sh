@@ -16,6 +16,21 @@ esac
 (cd "$DIR" && sha256sum -c SHA256SUMS) || { echo 'Card files changed; stock left running' >&2; exit 1; }
 APP=$(cat "$DIR/app" 2>/dev/null || echo demos)
 case "$APP" in ''|*[!A-Za-z0-9_-]*) echo 'Bad app name' >&2; exit 1 ;; esac
+# Developer Mode (/usr/lib/az0x/user-access/enable.sh) mounts an overlay over
+# /etc about 7 s into a boot, which hides the machine id systemd made: the
+# file reads empty, in systemd-networkd's own view too. networkd reads the id
+# when a computer first connects over USB-C (for usb0's DHCPv6 client), so a
+# computer that first connects after the overlay leaves usb0 failed ("No
+# medium found") with no 192.168.155.1 and no foundos.local until the next
+# restart (found 2026-12-01). systemd's own id goes back over the empty file,
+# read-only and in RAM only (no file changes; gone at the next restart), and a
+# usb0 that has failed already is configured again.
+if [ ! -s /etc/machine-id ] && [ -s /run/machine-id ] && mount --bind /run/machine-id /etc/machine-id; then
+    mount -o remount,bind,ro /etc/machine-id || true
+    case "$(networkctl list --no-legend usb0 2>/dev/null | awk '{print $5}')" in
+        failed) networkctl reconfigure usb0 || true ;;
+    esac
+fi
 systemctl is-active --quiet sample-base.service && exit 0
 # Each start copies the app into RAM. On firmware 1.4 every yes is a start, so
 # the copies earlier starts left go first, once no app runs from them.

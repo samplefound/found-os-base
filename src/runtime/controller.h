@@ -9,6 +9,7 @@
 #include "drivers/power_button.h"
 #include "drivers/system_services.h"
 #include "drivers/usb_audio.h"
+#include "drivers/usb_link_watch.h"
 #include "runtime/app.h"
 #include "runtime/session.h"
 #include "surface/leds.h"
@@ -52,6 +53,7 @@ private:
     void poll_platform(Session& session);
     void follow_card(Session& session);
     void follow_usb_rate(Session& session);
+    void follow_usb_link();
 
     // commands.cpp: the control protocol, run on the service thread.
     std::string command(Session& session, const std::string& text);
@@ -110,6 +112,9 @@ private:
     // The audio device's rate the USB-C gadget was last set to (or found at); 0 never, or not to follow.
     bool usb_rate_follows = false;
     unsigned usb_rate_tried = 0;
+    // A computer's port that never sees the gadget gets it bound again (drivers/usb_link_watch.h); twice a second.
+    UsbLinkWatch usb_link;
+    std::chrono::steady_clock::time_point usb_link_next {};
 
     // Service thread asks, MIDI thread acts.
     MidiQueue<32, MidiSendRequest> midi_output;

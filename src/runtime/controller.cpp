@@ -70,6 +70,24 @@ void Controller::follow_usb_rate(Session& session) {
         std::cout << "USB-C audio: " << describe(change) << std::endl;
 }
 
+// Service thread: a computer's port at the far end of the cable that has not
+// seen the gadget gets it bound again (drivers/usb_link_watch.h), as SD card
+// access's relink does. Like the rate, never while the card is lent or on its
+// way, nor while a computer shows Screen Mirror's camera; a charger with no
+// computer is left alone.
+void Controller::follow_usb_link() {
+    auto now = Clock::now();
+    if (!usb_rate_follows || now < usb_link_next) return;
+    usb_link_next = now + std::chrono::milliseconds(500);
+    bool allowed = card.status().state == CardShareState::Home && !gadget_mirror_live();
+    if (!usb_link.poll(now, usb_port() == UsbPort::Computer, gadget_link_state(), allowed)) return;
+    std::string error;
+    if (gadget_rebind(error))
+        std::cout << "USB-C link: the computer's port did not see the MPC; bound again (try " << usb_link.tries() << ")" << std::endl;
+    else
+        std::cout << "USB-C link: binding again failed: " << error << std::endl;
+}
+
 // Service thread. Keeps the surface state and packet log for the `surface`
 // and `surface-log` commands. After a queue overflow the state restarts empty.
 void Controller::record_surface_packets() {
@@ -93,6 +111,7 @@ void Controller::poll_platform(Session& session) {
     card.poll();
     follow_card(session);
     follow_usb_rate(session);
+    follow_usb_link();
     app.service(hardware);
     follow_card(session); // What the app asked of it shows at once
     if (power.poll()) session.last_input.store(pack_last_input(InputKind::Power, 0, power.pressed()));

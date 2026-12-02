@@ -84,6 +84,12 @@ class RuntimeTests(unittest.TestCase):
             compile_fixture(binary, "tests/usb_gadget.cpp", "src/drivers/usb_gadget.cpp")
             subprocess.run([str(binary), temp], check=True, timeout=10)
 
+    def test_usb_link_watch_binds_again_only_for_an_unseen_computer_port(self):
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / "usb-link-watch"
+            compile_fixture(binary, "tests/usb_link_watch.cpp", "src/drivers/usb_link_watch.cpp", "src/drivers/usb_gadget.cpp")
+            subprocess.run([str(binary), temp], check=True, timeout=10)
+
     def test_screen_mirror_picture_scaled_centred_and_yuyv(self):
         with tempfile.TemporaryDirectory() as temp:
             binary = Path(temp) / "mirror-frame"

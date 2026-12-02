@@ -497,3 +497,19 @@ std::string describe(const GadgetChange& change) {
     }
     return out.str();
 }
+
+std::string gadget_link_state(const std::string& root, const std::string& udc_class) {
+    std::string gadget, config, udc, state;
+    if (!first_gadget(root, gadget, config) || !read_line(gadget + "/UDC", udc) || udc.empty()) return {};
+    read_line(udc_class + "/" + udc + "/state", state);
+    return state;
+}
+
+bool gadget_rebind(std::string& error, const std::string& root) {
+    std::lock_guard<std::recursive_mutex> lock(relinking);
+    std::string gadget, config, udc;
+    if (!first_gadget(root, gadget, config)) { error = "no USB gadget"; return false; }
+    if (!read_line(gadget + "/UDC", udc)) { error = gadget + "/UDC unreadable"; return false; }
+    if (udc.empty()) { error = "the USB gadget is not bound"; return false; }
+    return rebind(gadget, udc, {}, [](std::string&) { return true; }, error);
+}
